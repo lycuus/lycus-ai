@@ -9,6 +9,7 @@ export interface ServerEnv {
   searchProvider: WebSearchProvider;
 }
 
+<<<<<<< Updated upstream
 export interface ResolvedTokens extends ServerEnv {
   sources: {
     gemini: "SERVER_ENV" | "CLIENT_OVERRIDE" | "NONE";
@@ -17,6 +18,8 @@ export interface ResolvedTokens extends ServerEnv {
   };
 }
 
+=======
+>>>>>>> Stashed changes
 function normalizeProvider(raw: string | undefined): WebSearchProvider {
   const value = (raw ?? "tavily").trim().toLowerCase();
   if (value === "serper" || value === "brave" || value === "tavily") {
@@ -25,11 +28,14 @@ function normalizeProvider(raw: string | undefined): WebSearchProvider {
   return "tavily";
 }
 
+<<<<<<< Updated upstream
 function cleanHeaderSecret(value: string | null): string {
   if (!value) return "";
   return value.trim().slice(0, 400);
 }
 
+=======
+>>>>>>> Stashed changes
 export function getServerEnv(): ServerEnv {
   return {
     geminiApiKey: (process.env.GEMINI_API_KEY ?? "").trim(),
@@ -40,6 +46,7 @@ export function getServerEnv(): ServerEnv {
     searchProvider: normalizeProvider(process.env.SEARCH_PROVIDER),
   };
 }
+<<<<<<< Updated upstream
 
 // Server env remains the default; explicit UI overrides only apply to that request.
 export function resolveRequestTokens(request?: Request): ResolvedTokens {
@@ -64,3 +71,5 @@ export function resolveRequestTokens(request?: Request): ResolvedTokens {
     },
   };
 }
+=======
+>>>>>>> Stashed changes

@@ -115,6 +115,7 @@ export interface LycusSettings {
   resultLimit: number;
   autoSummarize: boolean;
 }
+<<<<<<< Updated upstream
 
 export interface ClientTokens {
   serverUrl: string;
@@ -133,3 +134,5 @@ export interface ConnectionTestResult {
   message: string;
   latencyMs: number;
 }
+=======
+>>>>>>> Stashed changes

@@ -3,6 +3,7 @@ import { getSafeExternalUrl } from "@/lib/safe-url";
 import type { ConnectorState, SearchResult } from "@/types/lycus";
 import type { ConnectorSearchOutput } from "@/lib/github-connector";
 
+<<<<<<< Updated upstream
 export function getWebConnectorState(keyOverride?: string): ConnectorState {
   const { searchApiKey, searchProvider } = getServerEnv();
   const activeKey = (keyOverride ?? "").trim() || searchApiKey;
@@ -11,14 +12,27 @@ export function getWebConnectorState(keyOverride?: string): ConnectorState {
       configured: false,
       status: "NEEDS_KEY",
       message: `Set SEARCH_API_KEY di server (provider: ${searchProvider}).`,
+=======
+export function getWebConnectorState(): ConnectorState {
+  const { searchApiKey, searchProvider } = getServerEnv();
+  if (!searchApiKey) {
+    return {
+      configured: false,
+      status: "NEEDS_KEY",
+      message: `Set SEARCH_API_KEY di environment server (provider: ${searchProvider}).`,
+>>>>>>> Stashed changes
     };
   }
   return {
     configured: true,
     status: "ACTIVE",
+<<<<<<< Updated upstream
     message: keyOverride?.trim()
       ? `Key lokal perangkat aktif (provider: ${searchProvider}).`
       : `Provider ${searchProvider} aktif di server.`,
+=======
+    message: `Provider ${searchProvider} aktif di server.`,
+>>>>>>> Stashed changes
   };
 }
 
@@ -30,6 +44,7 @@ function hostFromUrl(url: string): string {
   }
 }
 
+<<<<<<< Updated upstream
 export async function searchWeb(
   query: string,
   limit = 6,
@@ -38,6 +53,11 @@ export async function searchWeb(
   const env = getServerEnv();
   const activeKey = (keyOverride ?? "").trim() || env.searchApiKey;
   if (!activeKey) {
+=======
+export async function searchWeb(query: string, limit = 6): Promise<ConnectorSearchOutput> {
+  const env = getServerEnv();
+  if (!env.searchApiKey) {
+>>>>>>> Stashed changes
     return {
       results: [],
       state: getWebConnectorState(),
@@ -51,7 +71,11 @@ export async function searchWeb(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+<<<<<<< Updated upstream
           "X-API-KEY": activeKey,
+=======
+          "X-API-KEY": env.searchApiKey,
+>>>>>>> Stashed changes
         },
         body: JSON.stringify({ q: query, num: Math.min(limit, 10) }),
         signal: AbortSignal.timeout(10000),
@@ -97,7 +121,11 @@ export async function searchWeb(
       const response = await fetch(endpoint, {
         headers: {
           Accept: "application/json",
+<<<<<<< Updated upstream
           "X-Subscription-Token": activeKey,
+=======
+          "X-Subscription-Token": env.searchApiKey,
+>>>>>>> Stashed changes
         },
         signal: AbortSignal.timeout(10000),
         cache: "no-store",
@@ -142,7 +170,11 @@ export async function searchWeb(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+<<<<<<< Updated upstream
         api_key: activeKey,
+=======
+        api_key: env.searchApiKey,
+>>>>>>> Stashed changes
         query,
         max_results: Math.min(limit, 10),
         include_answer: false,
