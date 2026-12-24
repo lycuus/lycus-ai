@@ -3,12 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-<<<<<<< HEAD
   images: {
     unoptimized: true,
   },
-=======
->>>>>>> aafbd26 (feat: initial AI Lycus dashboard for Mansesi)
   turbopack: {
     root: process.cwd(),
   },

@@ -1,9 +1,5 @@
 # Dependencies
-<<<<<<< Updated upstream
 node_modules/
-=======
-node_modules
->>>>>>> Stashed changes
 .pnp
 .pnp.*
 .yarn/*
@@ -18,7 +14,6 @@ coverage
 # Next.js
 .next/
 out/
-<<<<<<< Updated upstream
 build/
 
 # Android / Capacitor build artifacts
@@ -27,9 +22,6 @@ android/build/
 android/.gradle/
 *.apk
 *.aab
-=======
-build
->>>>>>> Stashed changes
 
 # Misc
 .DS_Store
@@ -42,10 +34,7 @@ yarn-error.log*
 
 # Local environment secrets
 .env
-<<<<<<< Updated upstream
 .env.local
-=======
->>>>>>> Stashed changes
 .env.*
 !.env.example
 

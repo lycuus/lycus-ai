@@ -5,10 +5,7 @@ interface SynthesizeInput {
   query: string;
   results: SearchResult[];
   attachment: ChatAttachment | null;
-<<<<<<< Updated upstream
   geminiKeyOverride?: string;
-=======
->>>>>>> Stashed changes
 }
 
 function buildCitations(results: SearchResult[]): ChatCitation[] {
@@ -67,19 +64,12 @@ export async function synthesizeChatResponse({
   query,
   results,
   attachment,
-<<<<<<< Updated upstream
   geminiKeyOverride,
 }: SynthesizeInput): Promise<ChatResponse> {
   const startedAt = Date.now();
   const env = getServerEnv();
   const activeGeminiKey = (geminiKeyOverride ?? "").trim() || env.geminiApiKey;
   const hasGemini = Boolean(activeGeminiKey);
-=======
-}: SynthesizeInput): Promise<ChatResponse> {
-  const startedAt = Date.now();
-  const env = getServerEnv();
-  const hasGemini = Boolean(env.geminiApiKey);
->>>>>>> Stashed changes
   const mode: "GEMINI" | "INDEX_FALLBACK" = hasGemini ? "GEMINI" : "INDEX_FALLBACK";
 
   if (results.length === 0 && !attachment?.textContent) {
@@ -138,11 +128,7 @@ export async function synthesizeChatResponse({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-<<<<<<< Updated upstream
         "x-goog-api-key": activeGeminiKey,
-=======
-        "x-goog-api-key": env.geminiApiKey,
->>>>>>> Stashed changes
       },
       body: JSON.stringify({
         systemInstruction: {

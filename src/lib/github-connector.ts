@@ -30,7 +30,6 @@ export interface ConnectorSearchOutput {
   warning?: string;
 }
 
-<<<<<<< Updated upstream
 export function getGitHubConnectorState(tokenOverride?: string): ConnectorState {
   const { githubToken, githubDefaultRepo } = getServerEnv();
   const activeToken = (tokenOverride ?? "").trim() || githubToken;
@@ -39,15 +38,6 @@ export function getGitHubConnectorState(tokenOverride?: string): ConnectorState 
       configured: false,
       status: "NEEDS_KEY",
       message: "Set GITHUB_TOKEN di server (atau mode lokal Access & Tokens).",
-=======
-export function getGitHubConnectorState(): ConnectorState {
-  const { githubToken, githubDefaultRepo } = getServerEnv();
-  if (!githubToken) {
-    return {
-      configured: false,
-      status: "NEEDS_KEY",
-      message: "Set GITHUB_TOKEN di environment server untuk pencarian repo & dokumen GitHub.",
->>>>>>> Stashed changes
     };
   }
   return {
@@ -55,7 +45,6 @@ export function getGitHubConnectorState(): ConnectorState {
     status: "ACTIVE",
     message: githubDefaultRepo
       ? `Terhubung ke repo ${githubDefaultRepo}.`
-<<<<<<< Updated upstream
       : tokenOverride?.trim()
         ? "Token lokal perangkat aktif."
         : "Token GitHub aktif di server.",
@@ -70,15 +59,6 @@ export async function searchGitHub(
   const env = getServerEnv();
   const activeToken = (tokenOverride ?? "").trim() || env.githubToken;
   if (!activeToken) {
-=======
-      : "Token GitHub terdeteksi di server.",
-  };
-}
-
-export async function searchGitHub(query: string, limit = 6): Promise<ConnectorSearchOutput> {
-  const env = getServerEnv();
-  if (!env.githubToken) {
->>>>>>> Stashed changes
     return {
       results: [],
       state: getGitHubConnectorState(),
@@ -88,11 +68,7 @@ export async function searchGitHub(query: string, limit = 6): Promise<ConnectorS
 
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.text-match+json",
-<<<<<<< Updated upstream
     Authorization: `Bearer ${activeToken}`,
-=======
-    Authorization: `Bearer ${env.githubToken}`,
->>>>>>> Stashed changes
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "ai-lycus-mansesi",
   };
