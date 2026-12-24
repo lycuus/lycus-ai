@@ -1,5 +1,5 @@
 # Dependencies
-node_modules
+node_modules/
 .pnp
 .pnp.*
 .yarn/*
@@ -14,7 +14,14 @@ coverage
 # Next.js
 .next/
 out/
-build
+build/
+
+# Android / Capacitor build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+*.apk
+*.aab
 
 # Misc
 .DS_Store
@@ -27,6 +34,7 @@ yarn-error.log*
 
 # Local environment secrets
 .env
+.env.local
 .env.*
 !.env.example
 
