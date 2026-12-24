@@ -115,3 +115,21 @@ export interface LycusSettings {
   resultLimit: number;
   autoSummarize: boolean;
 }
+
+export interface ClientTokens {
+  serverUrl: string;
+  geminiApiKey: string;
+  githubToken: string;
+  searchApiKey: string;
+}
+
+export type ConnectionTarget = "server" | "gemini" | "github" | "web";
+
+export interface ConnectionTestResult {
+  target: ConnectionTarget;
+  ok: boolean;
+  status: "ACTIVE" | "NEEDS_KEY" | "INVALID" | "ERROR";
+  source: "SERVER_ENV" | "CLIENT_OVERRIDE" | "NONE";
+  message: string;
+  latencyMs: number;
+}

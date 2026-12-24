@@ -9,12 +9,25 @@ export interface ServerEnv {
   searchProvider: WebSearchProvider;
 }
 
+export interface ResolvedTokens extends ServerEnv {
+  sources: {
+    gemini: "SERVER_ENV" | "CLIENT_OVERRIDE" | "NONE";
+    github: "SERVER_ENV" | "CLIENT_OVERRIDE" | "NONE";
+    search: "SERVER_ENV" | "CLIENT_OVERRIDE" | "NONE";
+  };
+}
+
 function normalizeProvider(raw: string | undefined): WebSearchProvider {
   const value = (raw ?? "tavily").trim().toLowerCase();
   if (value === "serper" || value === "brave" || value === "tavily") {
     return value;
   }
   return "tavily";
+}
+
+function cleanHeaderSecret(value: string | null): string {
+  if (!value) return "";
+  return value.trim().slice(0, 400);
 }
 
 export function getServerEnv(): ServerEnv {
@@ -25,5 +38,29 @@ export function getServerEnv(): ServerEnv {
     githubDefaultRepo: (process.env.GITHUB_DEFAULT_REPO ?? "").trim(),
     searchApiKey: (process.env.SEARCH_API_KEY ?? "").trim(),
     searchProvider: normalizeProvider(process.env.SEARCH_PROVIDER),
+  };
+}
+
+// Server env remains the default; explicit UI overrides only apply to that request.
+export function resolveRequestTokens(request?: Request): ResolvedTokens {
+  const env = getServerEnv();
+  const headerGemini = cleanHeaderSecret(request?.headers.get("x-lycus-gemini-key") ?? null);
+  const headerGithub = cleanHeaderSecret(request?.headers.get("x-lycus-github-token") ?? null);
+  const headerSearch = cleanHeaderSecret(request?.headers.get("x-lycus-search-key") ?? null);
+
+  const geminiApiKey = headerGemini || env.geminiApiKey;
+  const githubToken = headerGithub || env.githubToken;
+  const searchApiKey = headerSearch || env.searchApiKey;
+
+  return {
+    ...env,
+    geminiApiKey,
+    githubToken,
+    searchApiKey,
+    sources: {
+      gemini: headerGemini ? "CLIENT_OVERRIDE" : env.geminiApiKey ? "SERVER_ENV" : "NONE",
+      github: headerGithub ? "CLIENT_OVERRIDE" : env.githubToken ? "SERVER_ENV" : "NONE",
+      search: headerSearch ? "CLIENT_OVERRIDE" : env.searchApiKey ? "SERVER_ENV" : "NONE",
+    },
   };
 }

@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-inter",
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
@@ -12,20 +12,21 @@ const spaceGrotesk = Space_Grotesk({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "AI Lycus | Asisten Pribadi Mansesi",
   description:
-    "Asisten AI pribadi untuk Mansesi dalam mencari berkas penting, dokumen indeks lokal, repositori GitHub, dan informasi web bersitasi.",
+    "Asisten AI pribadi minimalis untuk Mansesi dalam mencari berkas lokal, repositori GitHub, dan informasi web bersitasi.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#030805",
+  viewportFit: "cover",
+  themeColor: "#040705",
 };
 
 export default function RootLayout({
@@ -34,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased lycus-grid-bg text-ink selection:bg-emerald-accent/30 selection:text-ink">
+    <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="font-sans antialiased bg-canvas text-ink selection:bg-lime-accent/25 selection:text-ink">
         {children}
       </body>
     </html>

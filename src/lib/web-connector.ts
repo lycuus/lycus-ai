@@ -3,19 +3,22 @@ import { getSafeExternalUrl } from "@/lib/safe-url";
 import type { ConnectorState, SearchResult } from "@/types/lycus";
 import type { ConnectorSearchOutput } from "@/lib/github-connector";
 
-export function getWebConnectorState(): ConnectorState {
+export function getWebConnectorState(keyOverride?: string): ConnectorState {
   const { searchApiKey, searchProvider } = getServerEnv();
-  if (!searchApiKey) {
+  const activeKey = (keyOverride ?? "").trim() || searchApiKey;
+  if (!activeKey) {
     return {
       configured: false,
       status: "NEEDS_KEY",
-      message: `Set SEARCH_API_KEY di environment server (provider: ${searchProvider}).`,
+      message: `Set SEARCH_API_KEY di server (provider: ${searchProvider}).`,
     };
   }
   return {
     configured: true,
     status: "ACTIVE",
-    message: `Provider ${searchProvider} aktif di server.`,
+    message: keyOverride?.trim()
+      ? `Key lokal perangkat aktif (provider: ${searchProvider}).`
+      : `Provider ${searchProvider} aktif di server.`,
   };
 }
 
@@ -27,9 +30,14 @@ function hostFromUrl(url: string): string {
   }
 }
 
-export async function searchWeb(query: string, limit = 6): Promise<ConnectorSearchOutput> {
+export async function searchWeb(
+  query: string,
+  limit = 6,
+  keyOverride?: string,
+): Promise<ConnectorSearchOutput> {
   const env = getServerEnv();
-  if (!env.searchApiKey) {
+  const activeKey = (keyOverride ?? "").trim() || env.searchApiKey;
+  if (!activeKey) {
     return {
       results: [],
       state: getWebConnectorState(),
@@ -43,7 +51,7 @@ export async function searchWeb(query: string, limit = 6): Promise<ConnectorSear
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-API-KEY": env.searchApiKey,
+          "X-API-KEY": activeKey,
         },
         body: JSON.stringify({ q: query, num: Math.min(limit, 10) }),
         signal: AbortSignal.timeout(10000),
@@ -89,7 +97,7 @@ export async function searchWeb(query: string, limit = 6): Promise<ConnectorSear
       const response = await fetch(endpoint, {
         headers: {
           Accept: "application/json",
-          "X-Subscription-Token": env.searchApiKey,
+          "X-Subscription-Token": activeKey,
         },
         signal: AbortSignal.timeout(10000),
         cache: "no-store",
@@ -134,7 +142,7 @@ export async function searchWeb(query: string, limit = 6): Promise<ConnectorSear
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        api_key: env.searchApiKey,
+        api_key: activeKey,
         query,
         max_results: Math.min(limit, 10),
         include_answer: false,

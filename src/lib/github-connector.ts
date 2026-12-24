@@ -30,13 +30,14 @@ export interface ConnectorSearchOutput {
   warning?: string;
 }
 
-export function getGitHubConnectorState(): ConnectorState {
+export function getGitHubConnectorState(tokenOverride?: string): ConnectorState {
   const { githubToken, githubDefaultRepo } = getServerEnv();
-  if (!githubToken) {
+  const activeToken = (tokenOverride ?? "").trim() || githubToken;
+  if (!activeToken) {
     return {
       configured: false,
       status: "NEEDS_KEY",
-      message: "Set GITHUB_TOKEN di environment server untuk pencarian repo & dokumen GitHub.",
+      message: "Set GITHUB_TOKEN di server (atau mode lokal Access & Tokens).",
     };
   }
   return {
@@ -44,13 +45,20 @@ export function getGitHubConnectorState(): ConnectorState {
     status: "ACTIVE",
     message: githubDefaultRepo
       ? `Terhubung ke repo ${githubDefaultRepo}.`
-      : "Token GitHub terdeteksi di server.",
+      : tokenOverride?.trim()
+        ? "Token lokal perangkat aktif."
+        : "Token GitHub aktif di server.",
   };
 }
 
-export async function searchGitHub(query: string, limit = 6): Promise<ConnectorSearchOutput> {
+export async function searchGitHub(
+  query: string,
+  limit = 6,
+  tokenOverride?: string,
+): Promise<ConnectorSearchOutput> {
   const env = getServerEnv();
-  if (!env.githubToken) {
+  const activeToken = (tokenOverride ?? "").trim() || env.githubToken;
+  if (!activeToken) {
     return {
       results: [],
       state: getGitHubConnectorState(),
@@ -60,7 +68,7 @@ export async function searchGitHub(query: string, limit = 6): Promise<ConnectorS
 
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.text-match+json",
-    Authorization: `Bearer ${env.githubToken}`,
+    Authorization: `Bearer ${activeToken}`,
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "ai-lycus-mansesi",
   };

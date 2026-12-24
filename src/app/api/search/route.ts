@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { handleCorsPreflight, jsonWithCors } from "@/lib/cors";
+import { resolveRequestTokens } from "@/lib/env";
 import { getGitHubConnectorState, searchGitHub } from "@/lib/github-connector";
 import { getLocalIndexStats, searchLocalIndex } from "@/lib/local-index";
 import { parseLimit, parseQuery, parseSearchSource } from "@/lib/validators";
@@ -7,6 +8,10 @@ import type { SearchResponse, SearchResult } from "@/types/lycus";
 
 export const dynamic = "force-dynamic";
 
+export function OPTIONS(request: Request) {
+  return handleCorsPreflight(request);
+}
+
 export async function POST(request: Request) {
   const startedAt = Date.now();
   let body: Record<string, unknown>;
@@ -14,11 +19,11 @@ export async function POST(request: Request) {
   try {
     const parsed = await request.json();
     if (!parsed || typeof parsed !== "object") {
-      return NextResponse.json({ error: "Payload JSON tidak valid." }, { status: 400 });
+      return jsonWithCors(request, { error: "Payload JSON tidak valid." }, { status: 400 });
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ error: "Body request harus berupa JSON." }, { status: 400 });
+    return jsonWithCors(request, { error: "Body request harus berupa JSON." }, { status: 400 });
   }
 
   const query = parseQuery(body.query);
@@ -26,11 +31,16 @@ export async function POST(request: Request) {
   const limit = parseLimit(body.limit, 10);
 
   if (!query) {
-    return NextResponse.json(
+    return jsonWithCors(
+      request,
       { error: "Masukkan kata kunci pencarian terlebih dahulu." },
       { status: 400 },
     );
   }
+
+  const resolved = resolveRequestTokens(request);
+  const ghOverride = resolved.sources.github === "CLIENT_OVERRIDE" ? resolved.githubToken : undefined;
+  const webOverride = resolved.sources.search === "CLIENT_OVERRIDE" ? resolved.searchApiKey : undefined;
 
   const stats = getLocalIndexStats();
   const warnings: string[] = [];
@@ -42,8 +52,8 @@ export async function POST(request: Request) {
     message: `${stats.total} entri metadata tersedia.`,
     itemCount: 0,
   };
-  let githubState = getGitHubConnectorState();
-  let webState = getWebConnectorState();
+  let githubState = getGitHubConnectorState(ghOverride);
+  let webState = getWebConnectorState(webOverride);
 
   const shouldSearchLocal = source === "ALL" || source === "LOCAL_INDEX";
   const shouldSearchGitHub = source === "ALL" || source === "GITHUB";
@@ -51,8 +61,8 @@ export async function POST(request: Request) {
 
   const [localResults, githubOutput, webOutput] = await Promise.all([
     Promise.resolve(shouldSearchLocal ? searchLocalIndex(query, limit) : []),
-    shouldSearchGitHub ? searchGitHub(query, Math.min(limit, 6)) : Promise.resolve(null),
-    shouldSearchWeb ? searchWeb(query, Math.min(limit, 6)) : Promise.resolve(null),
+    shouldSearchGitHub ? searchGitHub(query, Math.min(limit, 6), ghOverride) : Promise.resolve(null),
+    shouldSearchWeb ? searchWeb(query, Math.min(limit, 6), webOverride) : Promise.resolve(null),
   ]);
 
   if (shouldSearchLocal) {
@@ -93,5 +103,5 @@ export async function POST(request: Request) {
     timestamp: new Date().toISOString(),
   };
 
-  return NextResponse.json(response);
+  return jsonWithCors(request, response);
 }

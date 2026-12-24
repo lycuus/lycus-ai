@@ -1,40 +1,46 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 
-  --color-canvas: #030805;
-  --color-canvas-elevated: #050a07;
-  --color-panel: #07140d;
-  --color-panel-solid: #06110b;
+  --color-canvas: #040705;
+  --color-surface: #08120c;
+  --color-surface-elevated: #0c1911;
   --color-forest: #064e3b;
-  --color-forest-soft: #0f3d2e;
-  --color-rule: #134e2a;
-  --color-border-ui: #2e7d50;
+  --color-forest-soft: #0c2b1f;
+  --color-border-subtle: rgba(255, 255, 255, 0.09);
+  --color-border-ui: #3b6e52;
   --color-emerald-accent: #10b981;
-  --color-emerald-neon: #00ff88;
   --color-emerald-soft: #34d399;
-  --color-ink: #e8f5ee;
-  --color-ink-secondary: #b2d1bf;
-  --color-ink-muted: #8cb39c;
+  --color-lime-accent: #a3e635;
+  --color-lime-muted: #84cc16;
+  --color-ink: #f1f7f3;
+  --color-ink-secondary: #b9cbc0;
+  --color-ink-muted: #8fa698;
 }
 
 @layer base {
   html {
     color-scheme: dark;
-    background-color: #030805;
-    color: #e8f5ee;
+    background-color: #040705;
+    color: #f1f7f3;
   }
 
   body {
-    background-color: #030805;
-    color: #e8f5ee;
+    background-color: #040705;
+    background-image: radial-gradient(
+      ellipse 70% 42% at 50% 0%,
+      rgba(16, 185, 129, 0.09) 0%,
+      rgba(132, 204, 22, 0.03) 40%,
+      transparent 75%
+    );
+    background-attachment: fixed;
+    color: #f1f7f3;
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
-  /* Restore pointer affordance after Tailwind preflight reset. */
   a[href],
   button,
   summary,
@@ -59,41 +65,63 @@
   }
 
   :focus-visible {
-    outline: 2px solid #00ff88;
+    outline: 2px solid #a3e635;
     outline-offset: 2px;
   }
 }
 
-.lycus-grid-bg {
-  background-color: #030805;
-  background-image:
-    linear-gradient(to right, rgba(19, 78, 42, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(19, 78, 42, 0.22) 1px, transparent 1px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 28v8M28 32h8' stroke='%2310b981' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #030805 0%, #050a07 100%);
-  background-size: 64px 64px, 64px 64px, 64px 64px, 100% 100%;
-  background-position: -1px -1px, -1px -1px, 0 0, 0 0;
+.lycus-glass-surface {
+  @apply backdrop-blur-xl;
+  background-color: rgba(8, 19, 13, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
-/* Glass is capped to the sidebar rail and primary command composer. */
-.lycus-glass {
-  background-color: rgba(7, 20, 13, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.lycus-glass-card {
+  @apply backdrop-blur-md;
+  background-color: rgba(10, 22, 15, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease;
 }
 
-/* Glow is reserved as a focus/hover accent on primary input surfaces. */
-.lycus-focus-glow {
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+.lycus-glass-card:hover {
+  border-color: rgba(163, 230, 53, 0.28);
+  background-color: rgba(12, 26, 18, 0.6);
 }
 
-.lycus-focus-glow:hover {
-  border-color: #10b981;
+.lycus-glass-modal {
+  @apply backdrop-blur-2xl;
+  background-color: rgba(7, 17, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-.lycus-focus-glow:focus-within {
-  border-color: #00ff88;
-  box-shadow: 0 0 0 1px rgba(0, 255, 136, 0.35), 0 0 28px rgba(16, 185, 129, 0.16);
+.lycus-glass-focus {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.lycus-glass-focus:focus-within {
+  border-color: rgba(163, 230, 53, 0.45);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(163, 230, 53, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.lycus-float-nav {
+  @apply backdrop-blur-2xl backdrop-saturate-150;
+  background-color: rgba(7, 20, 13, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .skip-link {
@@ -101,11 +129,11 @@
   top: -64px;
   left: 12px;
   z-index: 100;
-  background-color: #00ff88;
-  color: #031008;
+  background-color: #a3e635;
+  color: #050a06;
   padding: 10px 16px;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .skip-link:focus {
